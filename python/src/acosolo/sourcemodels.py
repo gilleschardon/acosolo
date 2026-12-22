@@ -34,6 +34,7 @@ def _sph_harm_safe(m: int, n: int, phi: np.ndarray, theta: np.ndarray
                    ) -> np.ndarray:
     """Wrapper for spherical harmonics with scipy version compatibility.
 
+
     scipy.special.sph_harm(m, n, phi, theta) is deprecated in 1.15 and
     removed in 1.17. The replacement sph_harm_y(n, m, theta, phi) has a
     different arg order.

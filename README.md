@@ -19,7 +19,73 @@ What you will **not** find here:
 * methods that assume a particular form of the source model (e.g. far-field sources, etc.)
 
 
-Demo scripts:
+## Installation
+
+### Python
+
+Requirements: Python ≥ 3.9, NumPy ≥ 1.21 and SciPy ≥ 1.7 (installed automatically).
+The demos also need Matplotlib.
+
+**To use the package**, install it directly from GitHub:
+
+```bash
+pip install git+https://github.com/gilleschardon/acosolo
+```
+
+**To modify the code**, clone the repository and install it in editable mode,
+so that your changes are used without reinstalling:
+
+```bash
+git clone https://github.com/gilleschardon/acosolo.git
+cd acosolo
+python -m venv .venv                  # optional: a dedicated environment
+source .venv/bin/activate             # on Windows: .venv\Scripts\activate
+pip install -e ".[test,examples]"     # also installs pytest and matplotlib
+```
+
+Check the installation:
+
+```bash
+python -c "import acosolo; print(acosolo.__version__)"
+python -m pytest                      # from the repository root
+```
+
+To uninstall: `pip uninstall acosolo`.
+
+### MATLAB
+
+No installation is needed: add the `matlab` folder (the one containing
+`+acosolo`) to the MATLAB path,
+
+```matlab
+addpath('/path/to/acosolo/matlab')
+```
+
+and call the functions with their package prefix, e.g.
+`acosolo.sourcemodels.freefield(...)`.
+
+## Usage (Python)
+
+```python
+import acosolo
+from acosolo import freefield, square_array, cmf_nnls_lh
+
+PX = square_array(1.0, 8)                       # 8 x 8 planar array
+k = 2 * 3.14159 * 1000 / 343                    # 1 kHz
+Xg, dims = acosolo.grid3D([-1, -1, 2], [1, 1, 2], 0.05)
+G = freefield(PX, Xg, k)                        # steering matrix
+```
+
+The main functions are available at the top level (`acosolo.freefield`,
+`acosolo.cmf_nnls_lh`, ...) and in their submodules (`acosolo.beamforming`,
+`acosolo.cmf`, `acosolo.gridless`, `acosolo.sourcemodels`, `acosolo.utils`).
+
+Layout: the package is in `python/src/acosolo`, the tests in `python/tests`,
+the demos in `python/examples`.
+
+## Demo scripts
+
+Python demos are in `python/examples/` (they need `matplotlib`), MATLAB demos in `matlab/`:
 
 * `DEMO_BF.py/m`: demonstration of beamforming with synchronous or asynchronous arrays, using simulated data
 * `DEMO_cmf_nnls.py/m`: demonstration of CMF, with experimental data

@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+venv/
+
+# Local research scripts and outputs (not part of the package)
+python/research/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# MATLAB
+*.asv
