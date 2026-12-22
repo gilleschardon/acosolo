@@ -9,6 +9,7 @@ matrices, and linear algebra primitives used by the algorithms.
 Key functions
 -------------
 square_array : Uniform planar microphone grid
+circular_array : Uniform circular microphone array
 grid3D : 3D spatial search grid generation
 generate_noise / generate_source / generate_correlated_sources : Signal simulation
 scm : Sample covariance matrix estimation
@@ -55,6 +56,45 @@ def square_array(aperture: float, N: int, center: list[float] | tuple[float, ...
         raise ValueError(f"axis must be 'x', 'y' or 'z', got {axis!r}")
         
     return np.vstack([xg.ravel(), yg.ravel(), zg.ravel()]).T
+
+
+def circular_array(radius: float, N: int, center: list[float] | tuple[float, ...] = None,
+                   axis: str = 'z') -> np.ndarray:
+    """Uniform circular microphone array.
+
+    Sensors are equally spaced in angle, the first one at angle 0.
+
+    Parameters
+    ----------
+    radius : float
+        Radius of the circle.
+    N : int
+        Number of microphones.
+    center : array-like (3,), optional
+        Center of the array. Default (0, 0, 0).
+    axis : str, optional
+        Axis normal to the array plane ('x', 'y', or 'z'). Default 'z'
+        (array in the xy plane). The angle is measured from the first
+        in-plane axis toward the second, in the order x, y, z
+        (e.g. from y toward z for axis='x').
+
+    Returns
+    -------
+    coords : ndarray (N, 3)
+        Microphone positions.
+    """
+    if center is None:
+        center = [0.0, 0.0, 0.0]
+    planes = {'x': (1, 2), 'y': (0, 2), 'z': (0, 1)}
+    if axis not in planes:
+        raise ValueError(f"axis must be 'x', 'y' or 'z', got {axis!r}")
+
+    theta = 2 * np.pi * np.arange(N) / N
+    coords = np.zeros((N, 3))
+    i, j = planes[axis]
+    coords[:, i] = radius * np.cos(theta)
+    coords[:, j] = radius * np.sin(theta)
+    return coords + np.asarray(center, dtype=float)
 
 
 def grid3D(lb: list[float] | tuple[float, ...], ub: list[float] | tuple[float, ...],

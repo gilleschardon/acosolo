@@ -144,8 +144,8 @@ def mle_cond(Data: np.ndarray, g, X_init: np.ndarray,
             gx = gx[:, np.newaxis]
         ngX2 = np.real(np.sum(gx * gx.conj(), axis=0))
         proj = gx.conj().T @ Data
-        val = np.real(np.sum(proj * proj.conj(), axis=0)) / ngX2
-        return -val.ravel()[0]
+        val = np.real(np.sum(proj * proj.conj())) / ngX2[0]
+        return -val
 
     res = scipy.optimize.minimize(objfun, Xinitbf, bounds=boxbounds)
     X = res.x
