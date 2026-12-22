@@ -25,6 +25,7 @@ from __future__ import annotations
 import numpy as np
 import scipy.linalg as la
 import time
+import warnings
 from .utils import normalize
 
 # some fast matrix products
@@ -119,7 +120,9 @@ def cmf_nnls_lh(Sigma: np.ndarray, G: np.ndarray, lreg: float = 0, dr: bool = Tr
 
 
 def lawson_hanson(prodA, solve, b: np.ndarray, dim: int,
-                  verbose: bool = True) -> tuple[np.ndarray, list[float], bool]:
+                  verbose: bool = True, tol: float | None = None,
+                  max_iter: int | None = None
+                  ) -> tuple[np.ndarray, list[float], bool]:
     """Lawson-Hanson NNLS solver (custom implementation).
     
     Solves min ||Mx - y||_2^2 with x >= 0, where M is defined implicitly
@@ -139,6 +142,14 @@ def lawson_hanson(prodA, solve, b: np.ndarray, dim: int,
         Number of dictionary atoms.
     verbose : bool
         Print convergence info (default True).
+    tol : float, optional
+        Stopping tolerance on the gradient: the solver stops when no
+        inactive atom has a gradient entry above ``tol``. Default
+        ``1e-10 * max(|b|)``, so that round-off on exact data does not make
+        the active set cycle.
+    max_iter : int, optional
+        Maximum number of outer iterations (default ``3 * dim``). A
+        RuntimeWarning is issued if it is reached.
         
     Returns
     -------
@@ -159,12 +170,22 @@ def lawson_hanson(prodA, solve, b: np.ndarray, dim: int,
     N = np.arange(n)
     x = np.zeros([n])
     
+    if tol is None:
+        tol = 1e-10 * np.max(np.abs(b)) if b.size else 0.0
+    if max_iter is None:
+        max_iter = 3 * n
+
     w = b
     it = 0
     obj = []
     Gram = None
 
-    while np.any(R) and (np.max(w[R]) > 0):
+    while np.any(R) and (np.max(w[R]) > tol):
+        if it >= max_iter:
+            warnings.warn(f"lawson_hanson: max_iter={max_iter} reached before "
+                          f"convergence (max gradient {np.max(w[R]):.3g})",
+                          RuntimeWarning, stacklevel=2)
+            break
         if verbose:
             print(f"iter {it} tol {np.max(w[R]):.2}")
         it += 1

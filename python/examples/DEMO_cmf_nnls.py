@@ -8,6 +8,7 @@ Created on Tue Dec  8 14:21:40 2020
 
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
 from scipy.io import loadmat
 import acosolo.cmf as cmf
 from acosolo.sourcemodels import freefield2D
@@ -19,7 +20,7 @@ from acosolo.utils import grid3D
 
 # Ref.: G. Chardon, J. Picheral, F. Ollivier, Theoretical analysis of the DAMAS algorithm and efficient implementation of the Covariance Matrix Fitting method for large-scale problems, Journal of Sound and Vibration,
 
-mat = loadmat("damasdata2D.mat")
+mat = loadmat(Path(__file__).parent / "damasdata2D.mat")
 k = mat['k'][0,0]
 Sigma = mat['Data']
 Array = mat['Pmic']

@@ -8,6 +8,7 @@ Created on Tue Dec  8 14:21:40 2020
 
 import numpy as np
 import matplotlib.pyplot as plt
+from pathlib import Path
 from scipy.io import loadmat
 from acosolo.sourcemodels import freefield, freefield2D
 from acosolo.gridless import gridless_cmf, gridless_cond
@@ -22,7 +23,7 @@ from acosolo.beamforming import bmap_unc
 # G. Chardon, U. Boureau, Gridless three-dimensional compressive beamforming with the Sliding Frank-Wolfe algorithm, The Journal of the Acoustical Society of America, 2021
 
 # Experimental data
-mat = loadmat("data_sfw.mat")
+mat = loadmat(Path(__file__).parent / "data_sfw.mat")
 
 k = mat['k'][0,0] # wavenumber
 Sigs = mat['data'] # signals (a row of the STFT, for each microphone)

@@ -148,8 +148,16 @@ def maximize_nu_cmf(Sigma: np.ndarray, Sigma_inv: np.ndarray | None, g,
         gx = gx / np.sqrt(np.sum(gx * gx.conj()))
         return -np.real(gx.T.conj() @ RR @ gx)
    
-    boxbounds = scipy.optimize.Bounds(box[0, :] + BOX_MARGIN, box[1, :] - BOX_MARGIN)
-    res = scipy.optimize.minimize(nuobj, Xgrid, bounds=boxbounds)
+    # Shrink the box by BOX_MARGIN, except along dimensions too thin for it
+    # (e.g. a flat box lo == hi when the source plane is known).
+    lo = box[0, :] + BOX_MARGIN
+    hi = box[1, :] - BOX_MARGIN
+    thin = lo > hi
+    mid = (box[0, :] + box[1, :]) / 2
+    lo[thin] = mid[thin]
+    hi[thin] = mid[thin]
+    boxbounds = scipy.optimize.Bounds(lo, hi)
+    res = scipy.optimize.minimize(nuobj, np.clip(Xgrid, lo, hi), bounds=boxbounds)
 
     return res.x, -res.fun
 
@@ -223,8 +231,7 @@ def optimize_amplitudes_positions_cmf(Sigma: np.ndarray, Sigma_inv: np.ndarray |
     boxbounds = scipy.optimize.Bounds(lb, ub)
 
     objfun = lambda x: ampposobj_cmf(Sigma, Sigma_inv, g, x, sigma2l, dim, mode)
-    options = {"disp": True, "iprint": 1}
-    res = scipy.optimize.minimize(objfun, xinit, bounds=boxbounds, options=options)
+    res = scipy.optimize.minimize(objfun, xinit, bounds=boxbounds)
     
     Xs = np.reshape(res.x[:dim * Ns], [Ns, dim])
     Ps = res.x[dim * Ns : -1]
