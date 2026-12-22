@@ -199,7 +199,9 @@ def music(Sigma: np.ndarray, G: np.ndarray, nsources: int) -> np.ndarray:
     lam, v = eigh(Sigma)
     sc = v[:, -nsources:].T.conj() @ normalize(G)
     nproj = np.sum(np.abs(sc)**2, axis=0)
-    return 1 / (1 - nproj)
+    # At a true source 1 - nproj is 0 up to round-off, possibly slightly
+    # negative: clip it so the map is finite, positive and peaks there.
+    return 1 / np.maximum(1 - nproj, np.finfo(float).eps)
 
 
 def bf_unc_crit(Sigma: np.ndarray, g, x: np.ndarray) -> float:

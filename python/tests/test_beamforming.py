@@ -103,6 +103,7 @@ def test_music_peaks_and_validation(setup):
     G = setup["G"]
     Sigma = exact_covariance(G[:, list(SRC2)], np.array([1.0, 0.5]), 0.01)
     m = music(Sigma, G, 2)
+    assert np.all(np.isfinite(m)) and np.all(m > 0)
     assert set(np.argsort(m)[-2:]) == set(SRC2)
     for bad in (0, G.shape[0]):
         with pytest.raises(ValueError):
