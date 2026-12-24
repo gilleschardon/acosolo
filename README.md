@@ -23,7 +23,7 @@ What you will **not** find here:
 
 ### Python
 
-Requirements: Python ≥ 3.11, NumPy ≥ 1.21 and SciPy ≥ 1.7 (installed automatically).
+Requirements: Python ≥ 3.11, NumPy ≥ 1.23.2 and SciPy ≥ 1.12 (installed automatically).
 The demos also need Matplotlib.
 
 **To use the package**, install it directly from GitHub:

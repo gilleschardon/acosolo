@@ -10,6 +10,7 @@ cmf : CMF-NNLS (Lawson-Hanson), correlated source OLS, DAMAS-MI
 gridless : Off-grid CMF with iterative source pick + optimization
 sourcemodels : Steering vector models (free field, spherical harmonics,
     rigid sphere)
+spectral : STFT of recordings, narrowband snapshots and cross-spectral matrices
 utils : Array geometries, grids, signal generation, SCM, normalization
 
 The main functions are also available at the top level, e.g.
@@ -20,7 +21,7 @@ from __future__ import annotations
 
 from importlib.metadata import PackageNotFoundError, version as _version
 
-from . import beamforming, cmf, gridless, sourcemodels, utils
+from . import beamforming, cmf, gridless, sourcemodels, spectral, utils
 from .beamforming import (
     MVDR,
     bf_unc_crit,
@@ -36,6 +37,7 @@ from .beamforming import (
 )
 from .cmf import CMF_OLS_correl, DAMAS_MI, cmf_nnls_lh, lawson_hanson
 from .gridless import gridless_cmf, gridless_cond
+from .spectral import STFT, stft
 from .sourcemodels import (
     freefield,
     freefield2D,
@@ -52,7 +54,9 @@ from .utils import (
     grid3D,
     normalize,
     scm,
+    speed_of_sound,
     square_array,
+    wavenumber,
 )
 
 try:
@@ -67,6 +71,7 @@ __all__ = [
     "cmf",
     "gridless",
     "sourcemodels",
+    "spectral",
     "utils",
     # beamforming
     "MVDR",
@@ -94,6 +99,9 @@ __all__ = [
     "freefield_sh",
     "freefield_sph_dictionary",
     "pw_rigid_sphere",
+    # spectral
+    "STFT",
+    "stft",
     # utils
     "LS_powers",
     "circular_array",
@@ -103,5 +111,7 @@ __all__ = [
     "grid3D",
     "normalize",
     "scm",
+    "speed_of_sound",
     "square_array",
+    "wavenumber",
 ]

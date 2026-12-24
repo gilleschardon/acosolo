@@ -11,6 +11,7 @@ Key functions
 square_array : Uniform planar microphone grid
 circular_array : Uniform circular microphone array
 grid3D : 3D spatial search grid generation
+speed_of_sound / wavenumber : Speed of sound and wavenumber in air
 generate_noise / generate_source / generate_correlated_sources : Signal simulation
 scm : Sample covariance matrix estimation
 normalize : Unit-norm steering vector normalization
@@ -129,6 +130,50 @@ def grid3D(lb: list[float] | tuple[float, ...], ub: list[float] | tuple[float, .
 
     Xg, Yg, Zg = np.meshgrid(xx, yy, zz)
     return np.vstack([Xg.ravel(), Yg.ravel(), Zg.ravel()]).T, dims
+
+
+def speed_of_sound(temperature: float | np.ndarray = 20.0) -> float | np.ndarray:
+    """Speed of sound in dry air.
+
+    Uses c = 331.3 * sqrt(1 + T / 273.15), with T in degrees Celsius
+    (343.2 m/s at 20 degC).
+
+    Parameters
+    ----------
+    temperature : float or ndarray, optional
+        Air temperature in degrees Celsius (default 20).
+
+    Returns
+    -------
+    c : float or ndarray
+        Speed of sound in m/s.
+    """
+    temperature = np.asarray(temperature, dtype=float)
+    if np.any(temperature <= -273.15):
+        raise ValueError("temperature must be above absolute zero (-273.15 degC)")
+    c = 331.3 * np.sqrt(1.0 + temperature / 273.15)
+    return float(c) if c.ndim == 0 else c
+
+
+def wavenumber(f: float | np.ndarray, temperature: float | np.ndarray = 20.0
+               ) -> float | np.ndarray:
+    """Acoustic wavenumber k = 2 pi f / c in air.
+
+    Parameters
+    ----------
+    f : float or ndarray
+        Frequency in Hz.
+    temperature : float or ndarray, optional
+        Air temperature in degrees Celsius (default 20), used to compute
+        the speed of sound with ``speed_of_sound``.
+
+    Returns
+    -------
+    k : float or ndarray
+        Wavenumber in rad/m (same shape as the broadcast inputs).
+    """
+    k = 2 * np.pi * np.asarray(f, dtype=float) / speed_of_sound(temperature)
+    return float(k) if np.ndim(k) == 0 else k
 
 
 def generate_noise(Nm: int, Ns: int, sigma2: float) -> np.ndarray:
