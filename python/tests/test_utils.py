@@ -12,7 +12,9 @@ from acosolo.utils import (
     grid3D,
     normalize,
     scm,
+    speed_of_sound,
     square_array,
+    wavenumber,
 )
 
 from conftest import exact_covariance
@@ -104,3 +106,23 @@ def test_LS_powers_too_many_sources():
     G = np.ones((4, 4), dtype=complex)
     with pytest.raises(ValueError):
         LS_powers(np.eye(4), G)
+
+
+def test_speed_of_sound():
+    assert np.isclose(speed_of_sound(0), 331.3)
+    assert np.isclose(speed_of_sound(20), 343.2, atol=0.1)
+    assert np.isclose(speed_of_sound(), speed_of_sound(20))
+    assert isinstance(speed_of_sound(15), float)
+    c = speed_of_sound(np.array([0.0, 20.0, 40.0]))
+    assert c.shape == (3,) and np.all(np.diff(c) > 0)
+    with pytest.raises(ValueError):
+        speed_of_sound(-300)
+
+
+def test_wavenumber():
+    assert np.isclose(wavenumber(1000), 2 * np.pi * 1000 / speed_of_sound(20))
+    assert isinstance(wavenumber(1000), float)
+    assert wavenumber(1000, temperature=30) < wavenumber(1000, temperature=10)
+    k = wavenumber(np.array([500.0, 1000.0, 2000.0]))
+    assert k.shape == (3,)
+    assert np.allclose(k[1:] / k[:-1], 2.0)
